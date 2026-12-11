@@ -90,6 +90,9 @@ start, the same as with the script. Where it fits:
 - **Devcontainers** (Claude Code, GitHub Codespaces, VS Code):
   [integrations/devcontainer/devcontainer.json](integrations/devcontainer/devcontainer.json)
   uses it as the image and adds Claude Code through Anthropic's own feature.
+- **Floo sandboxes**: [integrations/floo/sandbox.py](integrations/floo/sandbox.py)
+  starts one on the image and runs your command in it, see the Floo section
+  below.
 - **Codex Cloud and Claude Code on the web** take no custom image; use the
   setup script there.
 - **Anything that runs a container**: `docker run -it ghcr.io/mobai-app/mobai-dev:1.3.4`.
@@ -225,6 +228,31 @@ curl -fsSL https://mobai.run/cloud/install.sh | sh
 
 No environment variables needed. The agent signs in from the chat with an
 emailed code.
+
+</details>
+
+<details>
+<summary><b>Floo</b></summary>
+
+[Floo](https://getfloo.com) runs isolated sandboxes through its API, so
+there is no dashboard environment to configure: a small program creates
+the sandbox on the prebuilt image, runs the same install and start
+commands as the Cursor integration, and then runs your command in it.
+[integrations/floo/sandbox.py](integrations/floo/sandbox.py) is that
+program:
+
+```bash
+pip install floo-sandbox
+export FLOO_API_KEY=<your Floo API key>
+python integrations/floo/sandbox.py -- mobai-dev --help
+```
+
+Set `MOBAI_API_KEY`, `MOBAI_TAILSCALE_KEY` and `MOBAI_ACCOUNT_EMAIL` in
+your environment and the script passes them into the sandbox, along with
+the App Store Connect key (`ASC_ISSUER_ID`, `ASC_KEY_ID`,
+`ASC_PRIVATE_KEY`) when you set it. For whatever is missing the agent
+signs in from the session with an emailed code, the same as everywhere
+else. `FLOO_API_KEY` itself stays on your machine.
 
 </details>
 
